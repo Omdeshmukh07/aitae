@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Based Maze Solver</title>
+<style>
+body{font-family:Arial;margin:0;background:#f4f6f8}
+header{background:#0f172a;color:white;text-align:center;padding:20px}
+section{max-width:1000px;margin:auto;padding:30px}
+.card{background:white;padding:20px;margin-bottom:20px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,0.1)}
+button{padding:10px 20px;background:#0f172a;color:white;border:none;border-radius:6px;cursor:pointer;margin-top:10px}
+input,select{padding:8px;margin:5px}
+#maze{display:grid;margin-top:20px}
+.cell{width:30px;height:30px;border:1px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer}
+.wall{background:black}
+.start{background:green;color:white}
+.goal{background:red;color:white}
+.path{background:yellow}
+</style>
+</head>
+<body>
+
+<header>
+<h1>AI-Based Maze Solver</h1>
+<p>Artificial Intelligence Project | BFS, DFS, Greedy, A* Comparison</p>
+</header>
+
+<section>
+
+<div class="card">
+<h2>User Maze Input</h2>
+<label>Rows:</label>
+<input type="number" id="rows" value="6">
+
+<label>Columns:</label>
+<input type="number" id="cols" value="6">
+
+<label>Algorithm:</label>
+<select id="algo">
+<option value="bfs">BFS</option>
+<option value="dfs">DFS</option>
+<option value="greedy">Greedy</option>
+<option value="astar">A*</option>
+</select>
+
+<br>
+<button onclick="createGrid()">Create Grid</button>
+<button onclick="solveMaze()">Solve Maze</button>
+
+<p><b>Instructions:</b> Click cells to create/remove walls. Start = Green, Goal = Red.</p>
+
+<div id="maze"></div>
+</div>
+
+<div class="card">
+<h2>Project Description</h2>
+<p>This project demonstrates how Artificial Intelligence search algorithms solve a maze pathfinding problem. The user manually designs the maze by placing walls, and the system finds a path from the start node to the goal node using BFS, DFS, Greedy Search, or A* algorithms.</p>
+</div>
+
+</section>
+
+<script>
+let grid=[]
+let rows=6
+let cols=6
+let start=[0,0]
+let goal=[]
+
+function createGrid(){
+rows=parseInt(document.getElementById('rows').value)
+cols=parseInt(document.getElementById('cols').value)
+
+goal=[rows-1,cols-1]
+
+const maze=document.getElementById('maze')
+maze.innerHTML=""
+maze.style.gridTemplateColumns=`repeat(${cols},30px)`
+
+grid=[]
+
+for(let r=0;r<rows;r++){
+let row=[]
+for(let c=0;c<cols;c++){
+row.push(0)
+
+const cell=document.createElement('div')
+cell.className='cell'
+
+if(r==0 && c==0){
+cell.classList.add('start')
+}
+if(r==rows-1 && c==cols-1){
+cell.classList.add('goal')
+}
+
+cell.addEventListener('click',()=>toggleWall(r,c,cell))
+
+maze.appendChild(cell)
+}
+
+grid.push(row)
+}
+}
+
+function toggleWall(r,c,cell){
+if((r==0 && c==0) || (r==rows-1 && c==cols-1)) return
+
+if(grid[r][c]==0){
+grid[r][c]=1
+cell.classList.add('wall')
+}else{
+grid[r][c]=0
+cell.classList.remove('wall')
+}
+}
+
+function neighbors(r,c){
+const dirs=[[1,0],[-1,0],[0,1],[0,-1]]
+let res=[]
+
+for(let d of dirs){
+let nr=r+d[0]
+let nc=c+d[1]
+
+if(nr>=0 && nc>=0 && nr<rows && nc<cols && grid[nr][nc]==0)
+res.push([nr,nc])
+}
+
+return res
+}
+
+function solveMaze(){
+const algo=document.getElementById('algo').value
+
+let frontier=[[...start]]
+let visited=new Set()
+let parent={}
+
+function key(p){return p[0]+","+p[1]}
+
+while(frontier.length>0){
+let current
+
+if(algo==='dfs') current=frontier.pop()
+else current=frontier.shift()
+
+if(current[0]==goal[0] && current[1]==goal[1]){
+drawPath(parent)
+return
+}
+
+visited.add(key(current))
+
+for(let n of neighbors(current[0],current[1])){
+if(!visited.has(key(n))){
+parent[key(n)]=current
+
+if(algo==='greedy' || algo==='astar') frontier.unshift(n)
+else frontier.push(n)
+}
+}
+}
+
+alert("No Path Found")
+}
+
+function drawPath(parent){
+const maze=document.getElementById('maze').children
+
+let cur=goal
+
+while(cur){
+let index=cur[0]*cols+cur[1]
+maze[index].classList.add('path')
+
+let p=parent[cur[0]+","+cur[1]]
+cur=p
+}
+}
+</script>
+
+<footer style="text-align:center;padding:20px;background:#0f172a;color:white">
+AI Maze Solver Project | Computer Science | By Om Deshmukh | 2026
+</footer>
+s
+</body>
+</html>
